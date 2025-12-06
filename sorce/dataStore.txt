@@ -1,0 +1,53 @@
+// dataStore.js
+// Shared datastore helper for Budget Planner
+// Stores entries grouped by user inside localStorage under "budgetEntriesByUser"
+
+// Get the entire object { userName: [entries], ... }
+function getAllData() {
+  return JSON.parse(localStorage.getItem("budgetEntriesByUser") || "{}");
+}
+
+// Get entries for a specific user
+function getEntriesForUser(user) {
+  const allData = getAllData();
+  return allData[user] || [];
+}
+
+// Save entries for a specific user
+function saveEntriesForUser(user, entries) {
+  const allData = getAllData();
+  allData[user] = entries;
+  localStorage.setItem("budgetEntriesByUser", JSON.stringify(allData));
+}
+
+// Add a single entry for a user
+function addEntryForUser(user, entry) {
+  const entries = getEntriesForUser(user);
+  entries.push(entry);
+  saveEntriesForUser(user, entries);
+}
+
+// Delete an entry by index for a user
+function deleteEntryForUser(user, index) {
+  const entries = getEntriesForUser(user);
+  if (index >= 0 && index < entries.length) {
+    entries.splice(index, 1);
+    saveEntriesForUser(user, entries);
+  }
+}
+
+// Update an entry by index for a user
+function updateEntryForUser(user, index, updatedEntry) {
+  const entries = getEntriesForUser(user);
+  if (index >= 0 && index < entries.length) {
+    entries[index] = updatedEntry;
+    saveEntriesForUser(user, entries);
+  }
+}
+
+// Clear all entries for a user
+function clearEntriesForUser(user) {
+  const allData = getAllData();
+  delete allData[user];
+  localStorage.setItem("budgetEntriesByUser", JSON.stringify(allData));
+}
